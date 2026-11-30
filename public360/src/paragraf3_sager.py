@@ -145,17 +145,22 @@ def find_or_create_estate(client: Public360Client, ejendom: Ejendom) -> int:
     return result["Recno"]
 
 
-def byg_titel(ejendom: Ejendom, beskyttelser: Iterable[Beskyttelse]) -> str:
+def byg_titel(ejendom: Ejendom, beskyttelser: Iterable[Beskyttelse], prefix:str=None) -> str:
     """
     Fx: "Næstvedvej 25, 4700 Næstved, Moserup, 517k Næstved By, Næstved,
     § 3 Nye ejere af: Beskyttet natur/Ejendom med beskyttet sten- og jorddige"
     """
-    dele = [
-        f"{ejendom.vejnavn} {ejendom.husnummer}",
-        f"{ejendom.postnummer} {ejendom.by}",
-    ]
+    dele = []
+    if prefix is not None:
+        dele.append(prefix)
+
+    dele.append(f"{ejendom.vejnavn} {ejendom.husnummer}")
+    dele.append(f"{ejendom.postnummer} {ejendom.by}")
+
+
     if ejendom.lokalitetsnavn:
         dele.append(ejendom.lokalitetsnavn)
+        
     dele.append(f"{ejendom.matrikelnummer} {ejendom.ejerlav}")
     dele.append("§ 3 Nye ejere af: " + "/".join(b.tekst for b in beskyttelser))
     return ", ".join(dele)

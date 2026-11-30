@@ -156,7 +156,8 @@ def paragraf3_test(client, create: bool = False):
         # Angives bfe_nummer, knyttes ejendommen til sagen (se find_or_create_estate).
         bfe_nummer=9074628,
         ejendomstype = "SFE"
-    )# kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
+    )
+    # kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
 
                 # # # # {
                 # # # # "id": "169cbf6f3a7848cdeabc718a2bfd9eed53b6e5fb177ebb58e871e510a0a898d1",
@@ -188,28 +189,63 @@ def paragraf3_test(client, create: bool = False):
     beskyttelser = [Beskyttelse.BESKYTTET_NATUR, Beskyttelse.STEN_OG_JORDDIGE]
 
     # Dry run: show what would be sent to 360
-    print("Titel:", byg_titel(ejendom, beskyttelser))
+    print("Titel:", byg_titel(ejendom, beskyttelser, prefix="IT-§3-TESTING"))
     print("ArchiveCodes:", byg_archive_codes(client, beskyttelser))
     if not create:
         return
 
-    enterprise = client.get_enterprises(name="Center for Koncernservice")
+
+
+
+    if Beskyttelse.BESKYTTET_NATUR in beskyttelser:
+        team = client.find_enterprise_recno(name="Team Vand og Natur")
+        sagsbehandler = find_person_recno(client, email="marask@naestved.dk")
+            # {
+            #     "name": "Team Vand og Natur",
+            #     "recno": 525986
+            # },
+            #     {
+            #     "name": "Maria Astrup Skov",
+            #     "recno": 611508,
+            #     "email": "marask@naestved.dk"
+            # },
+    else:
+        team = client.find_enterprise_recno(name="Team Byg, BBR og Landzone")
+        sagsbehandler = find_person_recno(client, email="susout@naestved.dk")
+            #    {
+            #         "name": "Team Byg, BBR og Landzone",
+            #         "recno": 525692
+            #     },
+            #        {
+            #         "name": "Susanne Outzen",
+            #         "recno": 625961,
+            #         "email": "susout@naestved.dk"
+            #     },
+    if team is None:
+        raise Exception("No team found!")
+    if sagsbehandler is None:
+        raise Exception("No sagsbehandler found!")
+        
+
+    #enterprise = client.get_enterprises(name="Center for Koncernservice")
     
     me = find_person_recno(client, email="lakas@naestved.dk")
-    me2 =  525999
+    #Danni me2 =  525999
     
     r = opret_paragraf3_sag(
         client=client,
         ejendom=ejendom,
         beskyttelser=beskyttelser,
-        responsible_recno=me,
-        responsible_enterprise_recno = enterprise.get("Recno") if enterprise else None,
-        casehandler_recno = me2,
+        responsible_recno=sagsbehandler,
+        responsible_enterprise_recno = team.get("Recno"),
+        casehandler_recno = sagsbehandler,
         case_type = "Geosag",
         status = "recno:300001",
         access_code = "W",
         external_id = None
     )
+    
+    
     print("Created case:", r.get("CaseNumber"), "Recno:", r.get("Recno"))
 
     # Read it back to confirm the archive codes landed as expected
@@ -245,89 +281,11 @@ def run_test(env_name: str, api_path: str=None) -> int:
     print(f"[{env_name}] OK - HTTP {response.status_code}")
     print(response.json())
 
-    find_something(client)
+    #find_something(client)
 
     paragraf3_test(client, create=True)
 
-#     # classification codes.
-#     print("classification codes.#################################################################################")
-#     res = client.sif_call("SupportService", "GetCodeTableRows",
-#                {"CodeTableName": "Noark Classification type"})
-#     # Show the raw response once so we know the structure
-#     print(json.dumps(res, indent=2, ensure_ascii=False)[:1500])
-    
-#     print("classification codes.#################################################################################")
-#     res = client.sif_call("SupportService", "GetCodeTableRows",
-#                {
-#                    "CodeTableName": "Noark Classification type",
-#                     "Code": "85.15",
-#                     "IncludeParentClass": True,
-#                     "IncludeSubClasses": True,
-#                     "IncludeCustomFields": True
-#                 }
-#             )
-
-
-    
-    
-#     # Show the raw response once so we know the structure
-#     print(json.dumps(res, indent=2, ensure_ascii=False)[:1500])
-
-
-#     # case types
-#     print("case types.#################################################################################")
-#     res = client.sif_call("SupportService", "GetCodeTableRows",
-#                 {"CodeTableName": "code table: Case type"})
-#     print(json.dumps(res, indent=2, ensure_ascii=False)[:3000])
-
-#     # Status
-#     print("Status.#################################################################################")
-#     res = client.sif_call("SupportService", "GetCodeTableRows",
-#                {"CodeTableName": "code table: Case status"})
-#     for row in res.get("CodeTableRows", []):
-#         if not row.get("IsExpired"):
-#             print(row["Recno"], "|", row["Code"], "|", row["Description"])
-
-
-    
-#     print("archive codes .#################################################################################")
-#     rows = res.get("CodeTableRows") or res.get("Rows") or []
-#     for row in rows:
-#         if row.get("Code") == "85.15.XX":
-#             print(row.get("Recno"), "|", row.get("Code"), "|", row.get("Description"))
-    
-    
-    
-    
-    
-#     case = result["Cases"][0]
-#     for k, v in case.items():
-#         if "type" in k.lower():
-#             print(k, "=", v)
-#    # print(json.dumps(case, indent=4, ensure_ascii=False))
-#     print(json.dumps(case.get("ArchiveCodes"), indent=2, ensure_ascii=False))
-
-#     for recno in[500708]:
-#         try:
-#             result = client.create_case(
-#                 title="Testsag oprettet via SIF API",
-#                 responsible_recno=637056,          # Recno of the case handler
-#                 case_type="recno:300001",
-#                 status="recno:300001",
-#                 archive_codes=[
-#                     (f"recno:{recno}", "85.15.00"),   # Recno of the right 85.15.XX row
-#                     ("Facet",       "P20"),        # use recno:… here too if Facet is also ambiguous
-#                 ],    )
-            
-#             print("Created case:", result.get("CaseNumber"), "Recno:", result.get("Recno"))
-#             print(json.dumps(result, indent=4, ensure_ascii=False))
-#         except Exception as e:
-#             print("EXCEPTION: ***************************************************************************")
-#             print(e)
- 
     return 0
-
-
 
 def main() -> int:
     return run_test("prod", api_path=None)

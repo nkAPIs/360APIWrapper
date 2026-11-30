@@ -80,10 +80,10 @@ def find_udrejse_sager(client, env: str = "prod"):
 
     if udrejse.citizens_has_open_case(cpr="0305058009"):
         print("har en sag!")
+        print(udrejse.citizens_open_case_number(cpr="0305058009"))
     else:
         print("har ikke en sag")
         
-
 
 
     result = udrejse.get_case_for_citizen(
@@ -121,7 +121,7 @@ def run_test(env_name: str, api_path: str=None) -> int:
         realm_url=config.realm_url,
         client_id=config.client_id,
         tenant_host=config.tenant_host,
-        token="eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJlMjZkMTk1Ni01OTIxLTQ2YzMtYTljOS1kYzE1ZWYyZjdmNTQifQ.eyJpYXQiOjE3OTQ0ODcwMTEsImp0aSI6IjM5NzM5OTJmLTQ0NTUtY2M4NC1lZTA0LTkxOTg0OGE3Yjc4OCIsImlzcyI6Imh0dHBzOi8va2V5Y2xvYWsuMzYwb25saW5lLmNvbS9yZWFsbXMvbmFlc3R2ZWQiLCJhdWQiOiJodHRwczovL2tleWNsb2FrLjM2MG9ubGluZS5jb20vcmVhbG1zL25hZXN0dmVkIiwic3ViIjoiZmQ0Y2MxNzYtODM3Ni00ZDhjLWJjNjEtMzBjZWZjNGQzYTY2IiwidHlwIjoiT2ZmbGluZSIsImF6cCI6Im5hZXN0dmVkX19lZG9jLWFwaS1ib290c3RyYXAtY2xpIiwic2lkIjoia0ozXzlRODJnWGx5b24xVTYxcks5LU1IIiwic2NvcGUiOiJvcGVuaWQgcmVhbG0tY2xhaW1zIG5hZXN0dmVkLWNsYWltcyBlbWFpbCBiYXNpYyBhY3Igb2ZmbGluZV9hY2Nlc3Mgd2ViLW9yaWdpbnMgcm9sZXMgcHJvZmlsZSIsImF1ZF94IjoiYWNjb3VudCIsInByb3YiOiJkZWZhdWx0In0.sgcd6sMcPbusq02PHuc4VKLdp6x1GuFK7AKP0RSnHKGuBzs-zhBTYnYmGXD-uEmPhEyeoszTC0bbdbMp4bJiAQ"#config.token
+        token=config.token
         #token_storage_path=config.token_storage_path,
     )
     print(f"[{env_name}] realm: {config.realm_url}")

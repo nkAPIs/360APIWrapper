@@ -1100,6 +1100,35 @@ class Public360Client:
         query.update(extra_query)
         return self.sif_call("ContactService", "GetEnterprises", query)
 
+    def find_enterprise_recno(self, name: str) -> int:
+        """
+        Find the recno of an active enterprise / org unit (team), for use
+        as ResponsibleEnterpriseRecno.
+
+        Only active enterprises are searched. If the name search returns
+        several, an exact (case-insensitive) name match is preferred.
+
+        Raises ValueError if no active enterprise matches, or if more than
+        one does (the message lists the candidates).
+        """
+        enterprises = self.get_enterprises(name=name, active=True).get("Enterprises") or []
+        if len(enterprises) > 1:
+            exact = [
+                e for e in enterprises
+                if (e.get("Name") or "").strip().lower() == name.strip().lower()
+            ]
+            if exact:
+                enterprises = exact
+
+        if not enterprises:
+            raise ValueError(f"No active enterprise found for {name!r}")
+        if len(enterprises) > 1:
+            found = ", ".join(f"{e['Recno']} ({e.get('Name')})" for e in enterprises)
+            raise ValueError(
+                f"{len(enterprises)} active enterprises match {name!r}: {found}"
+            )
+        return enterprises[0]["Recno"]
+
     # ------------------------------------------------------------------
     # EstateService
     # ------------------------------------------------------------------
