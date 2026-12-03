@@ -87,13 +87,15 @@ def find_sub_archive(client: Public360Client, hovedgruppe: str) -> str:
 class Beskyttelse(Enum):
     """Beskyttelsestype -> (tekst i titlen, KLE-emnenummer)."""
 
-    BESKYTTET_NATUR = ("Beskyttet natur", "01.05.08")
-    AABESKYTTELSESLINJE = ("Ejendom inden for åbeskyttelseslinjen", "01.05.02")
-    FORTIDSMINDEBESKYTTELSESLINJE = (
-        "Ejendom inden for Fortidsmindebeskyttelseslinjen",
-        "01.05.02",
-    )
-    STEN_OG_JORDDIGE = ("Ejendom med beskyttet sten- og jorddige", "01.05.25")
+    # BESKYTTET_NATUR =               ("Beskyttet natur",                                     "01.05.08") # Beskyttede naturtyper
+    # AABESKYTTELSESLINJE =           ("Ejendom inden for åbeskyttelseslinjen",               "01.05.02") # Åbeskyttelseslinjer
+    # FORTIDSMINDEBESKYTTELSESLINJE = ("Ejendom inden for Fortidsmindebeskyttelseslinjen",    "01.05.02") # Fortidsmindebeskyttelseslinje
+    # STEN_OG_JORDDIGE =              ("Ejendom med beskyttet sten- og jorddige",             "01.05.25") # Beskyttede sten- og jorddiger
+
+    BESKYTTET_NATUR =               ("Beskyttede naturtyper",           "01.05.08")
+    AABESKYTTELSESLINJE =           ("Åbeskyttelseslinjer",             "01.05.02")
+    FORTIDSMINDEBESKYTTELSESLINJE = ("Fortidsmindebeskyttelseslinje",   "01.05.02")
+    STEN_OG_JORDDIGE =              ("Beskyttede sten- og jorddiger",   "01.05.25")
 
     @property
     def tekst(self) -> str:
@@ -106,13 +108,9 @@ class Beskyttelse(Enum):
 
 @dataclass
 class Ejendom:
-    vejnavn: str
-    husnummer: str
-    postnummer: str
-    by: str
-    matrikelnummer: str  # hovedhusmatriklen, fx "517k"
+    adresse: str  # fx "Nævervejen 25, 4700 Næstved"
+#    matrikelnummer: str  # hovedhusmatriklen, fx "517k"
     ejerlav: str  # fx "Næstved By, Næstved"
-    lokalitetsnavn: Optional[str] = None
     # Angives bfe_nummer, knyttes ejendommen til sagen (se find_or_create_estate).
     bfe_nummer: Optional[int] = None
     ejendomstype: str = "SFE"  # kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
@@ -154,14 +152,9 @@ def byg_titel(ejendom: Ejendom, beskyttelser: Iterable[Beskyttelse], prefix:str=
     if prefix is not None:
         dele.append(prefix)
 
-    dele.append(f"{ejendom.vejnavn} {ejendom.husnummer}")
-    dele.append(f"{ejendom.postnummer} {ejendom.by}")
-
-
-    if ejendom.lokalitetsnavn:
-        dele.append(ejendom.lokalitetsnavn)
+    dele.append(f"{ejendom.adresse}")
         
-    dele.append(f"{ejendom.matrikelnummer} {ejendom.ejerlav}")
+#    dele.append(f"{ejendom.matrikelnummer} {ejendom.ejerlav}")
     dele.append("§ 3 Nye ejere af: " + "/".join(b.tekst for b in beskyttelser))
     return ", ".join(dele)
 
@@ -198,8 +191,9 @@ def opret_paragraf3_sag(
     casehandler_recno: Optional[int] = None,
     case_type: str = "Geosag",
     status: str = "recno:300001",
-    access_code: Optional[str] = "W",
+    access_code: Optional[str] = "O",
     external_id: Optional[str] = None,
+    title_prefix:str=None,
 ) -> dict:
     """
     Args:
@@ -210,7 +204,8 @@ def opret_paragraf3_sag(
         casehandler_recno: Recno på en ekstra sagsbehandler, som tilføjes
             sagen som kontakt med rollen CASEHANDLER_ROLE.
         case_type: Sagstype som kode (fx "Geosag") eller "recno:<n>".
-        access_code: Adgangskode som kode - "W" er Weblager.
+        access_code: Adgangskode som kode - "O" er Weblager i prod
+            ("code table: Access code", recno 0). "W" findes ikke i prod.
     """
     if not beskyttelser:
         raise ValueError("Mindst én beskyttelsestype skal angives.")
@@ -226,7 +221,7 @@ def opret_paragraf3_sag(
         estate_recnos = [find_or_create_estate(client, ejendom)]
 
     return client.create_case(
-        title=byg_titel(ejendom, beskyttelser),
+        title=byg_titel(ejendom, beskyttelser, prefix=title_prefix),
         responsible_recno=responsible_recno,
         archive_codes=byg_archive_codes(client, beskyttelser),
         case_type=case_type,

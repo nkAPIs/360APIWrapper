@@ -144,108 +144,142 @@ def find_something(client):
     print("find_something done")
     
     
-def paragraf3_test(client, create: bool = False):
-    ejendom = Ejendom(
-        vejnavn = "Nævervejen",
-        husnummer = "25",
-        postnummer = "4700",
-        by = "Næstved",
-        matrikelnummer = "517k",
-        ejerlav = "Næstved By, Næstved",
-        lokalitetsnavn="Moserup",
-        # Angives bfe_nummer, knyttes ejendommen til sagen (se find_or_create_estate).
-        bfe_nummer=9074628,
-        ejendomstype = "SFE"
-    )
-    # kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
+# def paragraf3_test(client, create: bool = False, config: dict = None):
+#     ejendom = Ejendom(
+#         vejnavn = "Nævervejen",
+#         husnummer = "25",
+#         postnummer = "4700",
+#         by = "Næstved",
+#         matrikelnummer = "517k",
+#         ejerlav = "Næstved By, Næstved",
+#         lokalitetsnavn="Moserup",
+#         # Angives bfe_nummer, knyttes ejendommen til sagen (se find_or_create_estate).
+#         bfe_nummer=9074628,
+#         ejendomstype = "SFE"
+#     )
+#     # kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
 
-                # # # # {
-                # # # # "id": "169cbf6f3a7848cdeabc718a2bfd9eed53b6e5fb177ebb58e871e510a0a898d1",
-                # # # # "EjerType": "Person",
-                # # # # "temanavn": [
-                # # # #     {
-                # # # #     "emnenr": "01.05.08",
-                # # # #     "filnavn": "Paragraf3Natur\\tmp\\9074628_Beskyttede naturtyper_179369855210984.jpg",
-                # # # #     "temanavn": "Beskyttede naturtyper"
-                # # # #     },
-                # # # #     {
-                # # # #     "emnenr": "01.05.25",
-                # # # #     "filnavn": "Paragraf3Natur\\tmp\\9074628_Beskyttede sten- og jorddiger_17936985549864.jpg",
-                # # # #     "temanavn": "Beskyttede sten- og jorddiger"
-                # # # #     }
-                # # # # ],
-                # # # # "bfe_nummer": 9074628,
-                # # # # "NavnJusteret": "Peter Strandgaard",
-                # # # # "EjerensStatus": "bopael_i_danmark",
-                # # # # "EjerStatusKode_T": "Hovedejer",
-                # # # # "json_featuretype": "nye_ejere",
-                # # # # "overtagelsesdato": "20260901",
-                # # # # "matnr_ejerlavsnavn": "6a, Saltø By, Vallensved",
-                # # # # "EjersAdresseDanmark": "Saltøvej 95, Saltø By, 4700 Næstved",
-                # # # # "EjendePersonPersonNR": "2903650411",
-                # # # # "EjendeVirksomhedCVRnr": null
-                # # # # }
+#                 # # # # {
+#                 # # # # "id": "169cbf6f3a7848cdeabc718a2bfd9eed53b6e5fb177ebb58e871e510a0a898d1",
+#                 # # # # "EjerType": "Person",
+#                 # # # # "temanavn": [
+#                 # # # #     {
+#                 # # # #     "emnenr": "01.05.08",
+#                 # # # #     "filnavn": "Paragraf3Natur\\tmp\\9074628_Beskyttede naturtyper_179369855210984.jpg",
+#                 # # # #     "temanavn": "Beskyttede naturtyper"
+#                 # # # #     },
+#                 # # # #     {
+#                 # # # #     "emnenr": "01.05.25",
+#                 # # # #     "filnavn": "Paragraf3Natur\\tmp\\9074628_Beskyttede sten- og jorddiger_17936985549864.jpg",
+#                 # # # #     "temanavn": "Beskyttede sten- og jorddiger"
+#                 # # # #     }
+#                 # # # # ],
+#                 # # # # "bfe_nummer": 9074628,
+#                 # # # # "NavnJusteret": "Peter Strandgaard",
+#                 # # # # "EjerensStatus": "bopael_i_danmark",
+#                 # # # # "EjerStatusKode_T": "Hovedejer",
+#                 # # # # "json_featuretype": "nye_ejere",
+#                 # # # # "overtagelsesdato": "20260901",
+#                 # # # # "matnr_ejerlavsnavn": "6a, Saltø By, Vallensved",
+#                 # # # # "EjersAdresseDanmark": "Saltøvej 95, Saltø By, 4700 Næstved",
+#                 # # # # "EjendePersonPersonNR": "2903650411",
+#                 # # # # "EjendeVirksomhedCVRnr": null
+#                 # # # # }
     
-    beskyttelser = [Beskyttelse.BESKYTTET_NATUR, Beskyttelse.STEN_OG_JORDDIGE]
+#     beskyttelser = [Beskyttelse.STEN_OG_JORDDIGE, Beskyttelse.AABESKYTTELSESLINJE]
 
-    # Dry run: show what would be sent to 360
-    print("Titel:", byg_titel(ejendom, beskyttelser, prefix="IT-§3-TESTING"))
-    print("ArchiveCodes:", byg_archive_codes(client, beskyttelser))
-    if not create:
-        return
+#     # Dry run: show what would be sent to 360
+#     print("Titel:", byg_titel(ejendom, beskyttelser, prefix="IT-§3-TESTING"))
+#     print("ArchiveCodes:", byg_archive_codes(client, beskyttelser))
+#     if not create:
+#         return
 
-
-
-
-    if Beskyttelse.BESKYTTET_NATUR in beskyttelser:
-        team = client.find_enterprise_recno(name="Team Vand og Natur")
-        sagsbehandler = find_person_recno(client, email="marask@naestved.dk")
-            # {
-            #     "name": "Team Vand og Natur",
-            #     "recno": 525986
-            # },
-            #     {
-            #     "name": "Maria Astrup Skov",
-            #     "recno": 611508,
-            #     "email": "marask@naestved.dk"
-            # },
-    else:
-        team = client.find_enterprise_recno(name="Team Byg, BBR og Landzone")
-        sagsbehandler = find_person_recno(client, email="susout@naestved.dk")
-            #    {
-            #         "name": "Team Byg, BBR og Landzone",
-            #         "recno": 525692
-            #     },
-            #        {
-            #         "name": "Susanne Outzen",
-            #         "recno": 625961,
-            #         "email": "susout@naestved.dk"
-            #     },
-    if team is None:
-        raise Exception("No team found!")
-    if sagsbehandler is None:
-        raise Exception("No sagsbehandler found!")
+#     if Beskyttelse.BESKYTTET_NATUR in beskyttelser:
+#         team = client.find_enterprise_recno(name="Team Vand og Natur")
+#         sagsbehandler = find_person_recno(client, email="marask@naestved.dk")
+#     else:
+#         team = client.find_enterprise_recno(name="Team Byg, BBR og Landzone")
+#         sagsbehandler = find_person_recno(client, email="susout@naestved.dk")
+#     if team is None:
+#         raise Exception("No team found!")
+#     if sagsbehandler is None:
+#         raise Exception("No sagsbehandler found!")
         
 
-    #enterprise = client.get_enterprises(name="Center for Koncernservice")
+#     #enterprise = client.get_enterprises(name="Center for Koncernservice")
     
-    me = find_person_recno(client, email="lakas@naestved.dk")
-    #Danni me2 =  525999
+#     me = find_person_recno(client, email="lakas@naestved.dk")
+#     #Danni me2 =  525999
+    
+#     r = opret_paragraf3_sag(
+#         client=client,
+#         ejendom=ejendom,
+#         beskyttelser=beskyttelser,
+#         responsible_recno=sagsbehandler,
+#         responsible_enterprise_recno = team,
+#         casehandler_recno = sagsbehandler,
+#         case_type = "Geosag",
+#         status = "recno:300001",
+#         access_code = "O",  # Weblager i prod ("W" findes ikke i prod)
+#         external_id = None,
+#         title_prefix="TEST-KAN-SLETTES--"
+#     )
+    
+    
+#     print("Created case:", r.get("CaseNumber"), "Recno:", r.get("Recno"))
+
+#     # Read it back to confirm the archive codes landed as expected
+#     check = client.sif_call("CaseService", "GetCases", {"Recno": r["Recno"]})
+#     case = check["Cases"][0]
+#     print(case.get("Title"))
+#     print(json.dumps(case.get("ArchiveCodes"), indent=2, ensure_ascii=False))
+
+def paragraf3_test2(client, data: dict = None):
+
+    ejendom = Ejendom(
+        adresse=data["EjersAdresseDanmark"],
+        #matrikelnummer=data["matnr_ejerlavsnavn"].split(",")[0].strip(),
+        ejerlav=data["matnr_ejerlavsnavn"].split(",")[0].strip(),
+        bfe_nummer=data["bfe_nummer"],
+        ejendomstype = "SFE"  # kode i "code table: Estate type": SFE, BPFG, Ejerlejlighed, BPV
+    )
+    
+    beskyttelser = [Beskyttelse(x["temanavn"], x["emnenr"]) for x in data["temanavn"]]
+
+    # Dry run: show what would be sent to 360
+    prefix_to_title = "IT-§3-TESTING-KAN-SLETTES"
+    print("Titel:", byg_titel(ejendom, beskyttelser, prefix=prefix_to_title))
+    print("ArchiveCodes:", byg_archive_codes(client, beskyttelser))
+
+    team1 = client.find_enterprise_recno(name=data["case_team1"])
+    sagsbehandler1 = find_person_recno(client, email=data["case_handler1"])
+
+    team2 = client.find_enterprise_recno(name=data["case_team2"]) if data["case_team2"] and len(data["case_team2"]) > 0 else None
+    sagsbehandler2 = find_person_recno(client, email=data["case_handler2"]) if data["case_handler2"] and len(data["case_handler2"]) > 0 else None
+    
+
+    if team1 is None:
+        raise Exception("No team found!")
+    if sagsbehandler1 is None:
+        raise Exception("No sagsbehandler found!")
+    
     
     r = opret_paragraf3_sag(
         client=client,
         ejendom=ejendom,
         beskyttelser=beskyttelser,
-        responsible_recno=sagsbehandler,
-        responsible_enterprise_recno = team.get("Recno"),
-        casehandler_recno = sagsbehandler,
+        responsible_recno=sagsbehandler1,
+        responsible_enterprise_recno = team1,
+        # Yderligere sagsbehandler - kun hvis der er en, og ikke den ansvarlige selv
+        casehandler_recno = sagsbehandler2 if sagsbehandler2 != sagsbehandler1 else None,
         case_type = "Geosag",
         status = "recno:300001",
-        access_code = "W",
-        external_id = None
+        access_code = "O",  # Weblager i prod ("W" findes ikke i prod)
+        external_id = None,
+        title_prefix=prefix_to_title
     )
     
-    
+   
     print("Created case:", r.get("CaseNumber"), "Recno:", r.get("Recno"))
 
     # Read it back to confirm the archive codes landed as expected
@@ -253,6 +287,8 @@ def paragraf3_test(client, create: bool = False):
     case = check["Cases"][0]
     print(case.get("Title"))
     print(json.dumps(case.get("ArchiveCodes"), indent=2, ensure_ascii=False))
+
+
 
 def run_test(env_name: str, api_path: str=None) -> int:
     config = get_configuration(debugmode=True if env_name == "test" else False)
@@ -283,7 +319,41 @@ def run_test(env_name: str, api_path: str=None) -> int:
 
     #find_something(client)
 
-    paragraf3_test(client, create=True)
+    #paragraf3_test(client, create=True, config=config)
+    
+    
+    data = {
+        "id": "b5db923358bbb19e2204073793e16fbfce2908e4b8ba981a814525ab9282cd6d",
+        "EjerType": "Person",
+        "temanavn": [
+            {
+            "emnenr": "01.05.08",
+            "temanavn": "Beskyttede naturtyper",
+            "image_url": "https://webgis-srv.naestved.dk/tmp//17962095064320.jpg"
+            },
+            {
+            "emnenr": "01.05.25",
+            "temanavn": "Beskyttede sten- og jorddiger",
+            "image_url": "https://webgis-srv.naestved.dk/tmp//17962095088100.jpg"
+            }
+        ],
+        "case_team1": "Team Vand og Natur",
+        "case_team2": "Team Byg, BBR og Landzone",
+        "bfe_nummer": 9074628,
+        "NavnJusteret": "Peter Strandgaard",
+        "case_handler1": "marask@naestved.dk",
+        "case_handler2": "susout@naestved.dk",
+        "EjerensStatus": "bopael_i_danmark",
+        "EjerStatusKode_T": "Hovedejer",
+        "json_featuretype": "nye_ejere",
+        "overtagelsesdato": "20260901",
+        "matnr_ejerlavsnavn": "6a, Saltø By, Vallensved",
+        "EjersAdresseDanmark": "Saltøvej 95, Saltø By, 4700 Næstved",
+        "EjendePersonPersonNR": "2903650411",
+        "EjendeVirksomhedCVRnr": None
+    }
+    paragraf3_test2(client, data=data)
+    
 
     return 0
 
