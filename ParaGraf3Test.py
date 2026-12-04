@@ -276,7 +276,8 @@ def paragraf3_test2(client, data: dict = None):
         status = "recno:300001",
         access_code = "O",  # Weblager i prod ("W" findes ikke i prod)
         external_id = None,
-        title_prefix=prefix_to_title
+        title_prefix=prefix_to_title,
+        documents=["/Users/lakas/git/360APIWrapper/letters/Informationsbrev til alle.docx", "/Users/lakas/git/360APIWrapper/letters/info_diger.docx"],
     )
     
    

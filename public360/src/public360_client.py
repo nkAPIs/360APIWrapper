@@ -1284,6 +1284,35 @@ class Public360Client:
     def _create_case(self, **parameter) -> dict:
         return self.sif_call("CaseService", "CreateCase", parameter)
     
+    def find_file_format(self, extension: str) -> str:
+        """
+        Resolve a file extension (e.g. "docx" or ".docx") to
+        "recno:<Recno>" in the "code table: File Format" table, for a
+        file's Format field.
+
+        Sending the bare extension fails for extensions that occur on
+        several rows: "Multiple values found for lookup 'docx' to entity
+        'code table: File Format'". In prod DOCX is both recno 26
+        ("Microsoft Word 2007, Produktionsformat") and 500024 ("Word
+        document (Office 2007) macro"); jpeg, tiff, mp4, mp3, ... are
+        duplicated too. Among active rows the lowest recno - the original,
+        standard format row - is used. An extension not in the table is
+        returned as-is, leaving the lookup to 360. The table is fetched
+        once per client.
+        """
+        if getattr(self, "_file_formats", None) is None:
+            result = self.get_code_table_rows(
+                "code table: File Format", include_expired_values=True
+            )
+            self._file_formats = result.get("CodeTableRows") or []
+        ext = extension.lstrip(".").lower()
+        matches = [
+            row["Recno"]
+            for row in self._file_formats
+            if (row.get("Code") or "").lower() == ext and not row.get("IsExpired")
+        ]
+        return f"recno:{min(matches)}" if matches else ext
+
     def create_document(self, title, case_number, filepath, category, status,
                         responsible_recno=None):
         path = Path(filepath)
@@ -1295,7 +1324,7 @@ class Public360Client:
             "Status": status,
             "Files": [{
                 "Title": path.name,
-                "Format": path.suffix[1:],
+                "Format": self.find_file_format(path.suffix),
                 "Base64Data": data,
             }],
         }
